@@ -1,0 +1,1445 @@
+{
+ "datasets": [
+  {
+   "name": "sales",
+   "displayName": "sales",
+   "queryLines": [
+    "SELECT date_format(billing_date,'yyyy-MM') AS month, d.area_name, d.store_name, qty, net_of_tax, gross_margin FROM workspace.lf_gold.daily_sales f LEFT JOIN workspace.lf_gold.dim_store d USING (store_code)"
+   ]
+  },
+  {
+   "name": "products",
+   "displayName": "products",
+   "queryLines": [
+    "SELECT category, sub_class, item, qty, net_of_tax FROM workspace.lf_gold.product_sales"
+   ]
+  },
+  {
+   "name": "staff",
+   "displayName": "staff",
+   "queryLines": [
+    "SELECT emp_name, qty, net_of_tax FROM workspace.lf_gold.manpower_sales"
+   ]
+  },
+  {
+   "name": "soh",
+   "displayName": "soh",
+   "queryLines": [
+    "SELECT category, age_bucket, d.area_name, d.store_name, soh_qty, soh_mrp_value FROM workspace.lf_gold.stock_current f LEFT JOIN workspace.lf_gold.dim_store d USING (store_code)"
+   ]
+  },
+  {
+   "name": "svs",
+   "displayName": "svs",
+   "queryLines": [
+    "SELECT d.store_name, item, sold_qty, sold_30d, soh_qty, sell_through_pct, movement FROM workspace.lf_gold.sale_vs_soh f LEFT JOIN workspace.lf_gold.dim_store d USING (store_code)"
+   ]
+  },
+  {
+   "name": "disp",
+   "displayName": "disp",
+   "queryLines": [
+    "SELECT date_format(month,'yyyy-MM') AS month, d.store_name, dispatch_qty, sold_qty FROM workspace.lf_gold.dispatch_vs_sale f LEFT JOIN workspace.lf_gold.dim_store d USING (store_code)"
+   ]
+  }
+ ],
+ "pages": [
+  {
+   "name": "p0",
+   "displayName": "Sales",
+   "pageType": "PAGE_TYPE_CANVAS",
+   "layout": [
+    {
+     "widget": {
+      "name": "w1",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "sales",
+         "fields": [
+          {
+           "name": "sum(qty)",
+           "expression": "SUM(`qty`)"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "counter",
+       "encodings": {
+        "value": {
+         "fieldName": "sum(qty)",
+         "displayName": "Units sold"
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Units sold"
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 0,
+      "width": 2,
+      "height": 3
+     }
+    },
+    {
+     "widget": {
+      "name": "w2",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "sales",
+         "fields": [
+          {
+           "name": "sum(net_of_tax)",
+           "expression": "SUM(`net_of_tax`)"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "counter",
+       "encodings": {
+        "value": {
+         "fieldName": "sum(net_of_tax)",
+         "displayName": "Net of tax"
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Net of tax"
+       }
+      }
+     },
+     "position": {
+      "x": 2,
+      "y": 0,
+      "width": 2,
+      "height": 3
+     }
+    },
+    {
+     "widget": {
+      "name": "w3",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "sales",
+         "fields": [
+          {
+           "name": "sum(gross_margin)",
+           "expression": "SUM(`gross_margin`)"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "counter",
+       "encodings": {
+        "value": {
+         "fieldName": "sum(gross_margin)",
+         "displayName": "Gross margin"
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Gross margin"
+       }
+      }
+     },
+     "position": {
+      "x": 4,
+      "y": 0,
+      "width": 2,
+      "height": 3
+     }
+    },
+    {
+     "widget": {
+      "name": "w4",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "sales",
+         "fields": [
+          {
+           "name": "month",
+           "expression": "`month`"
+          },
+          {
+           "name": "sum(net_of_tax)",
+           "expression": "SUM(`net_of_tax`)"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 3,
+       "widgetType": "bar",
+       "encodings": {
+        "x": {
+         "fieldName": "month",
+         "scale": {
+          "type": "categorical"
+         }
+        },
+        "y": {
+         "fieldName": "sum(net_of_tax)",
+         "scale": {
+          "type": "quantitative"
+         }
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Monthly sales"
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 3,
+      "width": 4,
+      "height": 6
+     }
+    },
+    {
+     "widget": {
+      "name": "w5",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "sales",
+         "fields": [
+          {
+           "name": "area_name",
+           "expression": "`area_name`"
+          },
+          {
+           "name": "sum(net_of_tax)",
+           "expression": "SUM(`net_of_tax`)"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 3,
+       "widgetType": "bar",
+       "encodings": {
+        "x": {
+         "fieldName": "area_name",
+         "scale": {
+          "type": "categorical"
+         }
+        },
+        "y": {
+         "fieldName": "sum(net_of_tax)",
+         "scale": {
+          "type": "quantitative"
+         }
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Sales by area"
+       }
+      }
+     },
+     "position": {
+      "x": 4,
+      "y": 3,
+      "width": 2,
+      "height": 6
+     }
+    },
+    {
+     "widget": {
+      "name": "w6",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "sales",
+         "fields": [
+          {
+           "name": "store_name",
+           "expression": "`store_name`"
+          },
+          {
+           "name": "sum(net_of_tax)",
+           "expression": "SUM(`net_of_tax`)"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 3,
+       "widgetType": "bar",
+       "encodings": {
+        "x": {
+         "fieldName": "store_name",
+         "scale": {
+          "type": "categorical"
+         }
+        },
+        "y": {
+         "fieldName": "sum(net_of_tax)",
+         "scale": {
+          "type": "quantitative"
+         }
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Sales by store"
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 9,
+      "width": 6,
+      "height": 7
+     }
+    }
+   ]
+  },
+  {
+   "name": "p1",
+   "displayName": "Products",
+   "pageType": "PAGE_TYPE_CANVAS",
+   "layout": [
+    {
+     "widget": {
+      "name": "w7",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "products",
+         "fields": [
+          {
+           "name": "category",
+           "expression": "`category`"
+          },
+          {
+           "name": "sum(net_of_tax)",
+           "expression": "SUM(`net_of_tax`)"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 3,
+       "widgetType": "bar",
+       "encodings": {
+        "x": {
+         "fieldName": "category",
+         "scale": {
+          "type": "categorical"
+         }
+        },
+        "y": {
+         "fieldName": "sum(net_of_tax)",
+         "scale": {
+          "type": "quantitative"
+         }
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Sales by category"
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 0,
+      "width": 3,
+      "height": 6
+     }
+    },
+    {
+     "widget": {
+      "name": "w8",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "products",
+         "fields": [
+          {
+           "name": "sub_class",
+           "expression": "`sub_class`"
+          },
+          {
+           "name": "sum(qty)",
+           "expression": "SUM(`qty`)"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 3,
+       "widgetType": "bar",
+       "encodings": {
+        "x": {
+         "fieldName": "sub_class",
+         "scale": {
+          "type": "categorical"
+         }
+        },
+        "y": {
+         "fieldName": "sum(qty)",
+         "scale": {
+          "type": "quantitative"
+         }
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Units by sub class"
+       }
+      }
+     },
+     "position": {
+      "x": 3,
+      "y": 0,
+      "width": 3,
+      "height": 6
+     }
+    },
+    {
+     "widget": {
+      "name": "w9",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "products",
+         "fields": [
+          {
+           "name": "item",
+           "expression": "`item`"
+          },
+          {
+           "name": "category",
+           "expression": "`category`"
+          },
+          {
+           "name": "sub_class",
+           "expression": "`sub_class`"
+          },
+          {
+           "name": "qty",
+           "expression": "`qty`"
+          },
+          {
+           "name": "net_of_tax",
+           "expression": "`net_of_tax`"
+          }
+         ],
+         "disaggregated": true
+        }
+       }
+      ],
+      "spec": {
+       "version": 1,
+       "widgetType": "table",
+       "encodings": {
+        "columns": [
+         {
+          "fieldName": "item",
+          "displayName": "item"
+         },
+         {
+          "fieldName": "category",
+          "displayName": "category"
+         },
+         {
+          "fieldName": "sub_class",
+          "displayName": "sub_class"
+         },
+         {
+          "fieldName": "qty",
+          "displayName": "qty"
+         },
+         {
+          "fieldName": "net_of_tax",
+          "displayName": "net_of_tax"
+         }
+        ]
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Item detail"
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 6,
+      "width": 6,
+      "height": 8
+     }
+    }
+   ]
+  },
+  {
+   "name": "p2",
+   "displayName": "Manpower",
+   "pageType": "PAGE_TYPE_CANVAS",
+   "layout": [
+    {
+     "widget": {
+      "name": "w10",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "staff",
+         "fields": [
+          {
+           "name": "emp_name",
+           "expression": "`emp_name`"
+          },
+          {
+           "name": "sum(net_of_tax)",
+           "expression": "SUM(`net_of_tax`)"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 3,
+       "widgetType": "bar",
+       "encodings": {
+        "x": {
+         "fieldName": "emp_name",
+         "scale": {
+          "type": "categorical"
+         }
+        },
+        "y": {
+         "fieldName": "sum(net_of_tax)",
+         "scale": {
+          "type": "quantitative"
+         }
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Sales by employee"
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 0,
+      "width": 6,
+      "height": 7
+     }
+    },
+    {
+     "widget": {
+      "name": "w11",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "staff",
+         "fields": [
+          {
+           "name": "emp_name",
+           "expression": "`emp_name`"
+          },
+          {
+           "name": "sum(qty)",
+           "expression": "SUM(`qty`)"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 3,
+       "widgetType": "bar",
+       "encodings": {
+        "x": {
+         "fieldName": "emp_name",
+         "scale": {
+          "type": "categorical"
+         }
+        },
+        "y": {
+         "fieldName": "sum(qty)",
+         "scale": {
+          "type": "quantitative"
+         }
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Units by employee"
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 7,
+      "width": 6,
+      "height": 7
+     }
+    }
+   ]
+  },
+  {
+   "name": "p3",
+   "displayName": "SOH",
+   "pageType": "PAGE_TYPE_CANVAS",
+   "layout": [
+    {
+     "widget": {
+      "name": "w12",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "soh",
+         "fields": [
+          {
+           "name": "sum(soh_qty)",
+           "expression": "SUM(`soh_qty`)"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "counter",
+       "encodings": {
+        "value": {
+         "fieldName": "sum(soh_qty)",
+         "displayName": "Stock units"
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Stock units"
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 0,
+      "width": 3,
+      "height": 3
+     }
+    },
+    {
+     "widget": {
+      "name": "w13",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "soh",
+         "fields": [
+          {
+           "name": "sum(soh_mrp_value)",
+           "expression": "SUM(`soh_mrp_value`)"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "counter",
+       "encodings": {
+        "value": {
+         "fieldName": "sum(soh_mrp_value)",
+         "displayName": "Stock value at MRP"
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Stock value at MRP"
+       }
+      }
+     },
+     "position": {
+      "x": 3,
+      "y": 0,
+      "width": 3,
+      "height": 3
+     }
+    },
+    {
+     "widget": {
+      "name": "w14",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "soh",
+         "fields": [
+          {
+           "name": "category",
+           "expression": "`category`"
+          },
+          {
+           "name": "sum(soh_qty)",
+           "expression": "SUM(`soh_qty`)"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 3,
+       "widgetType": "bar",
+       "encodings": {
+        "x": {
+         "fieldName": "category",
+         "scale": {
+          "type": "categorical"
+         }
+        },
+        "y": {
+         "fieldName": "sum(soh_qty)",
+         "scale": {
+          "type": "quantitative"
+         }
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Stock by category"
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 3,
+      "width": 3,
+      "height": 6
+     }
+    },
+    {
+     "widget": {
+      "name": "w15",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "soh",
+         "fields": [
+          {
+           "name": "age_bucket",
+           "expression": "`age_bucket`"
+          },
+          {
+           "name": "sum(soh_qty)",
+           "expression": "SUM(`soh_qty`)"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 3,
+       "widgetType": "bar",
+       "encodings": {
+        "x": {
+         "fieldName": "age_bucket",
+         "scale": {
+          "type": "categorical"
+         }
+        },
+        "y": {
+         "fieldName": "sum(soh_qty)",
+         "scale": {
+          "type": "quantitative"
+         }
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Stock by age bucket"
+       }
+      }
+     },
+     "position": {
+      "x": 3,
+      "y": 3,
+      "width": 3,
+      "height": 6
+     }
+    },
+    {
+     "widget": {
+      "name": "w16",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "soh",
+         "fields": [
+          {
+           "name": "store_name",
+           "expression": "`store_name`"
+          },
+          {
+           "name": "sum(soh_qty)",
+           "expression": "SUM(`soh_qty`)"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 3,
+       "widgetType": "bar",
+       "encodings": {
+        "x": {
+         "fieldName": "store_name",
+         "scale": {
+          "type": "categorical"
+         }
+        },
+        "y": {
+         "fieldName": "sum(soh_qty)",
+         "scale": {
+          "type": "quantitative"
+         }
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Stock by store"
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 9,
+      "width": 6,
+      "height": 7
+     }
+    }
+   ]
+  },
+  {
+   "name": "p4",
+   "displayName": "Sale vs SOH",
+   "pageType": "PAGE_TYPE_CANVAS",
+   "layout": [
+    {
+     "widget": {
+      "name": "w17",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "svs",
+         "fields": [
+          {
+           "name": "store_name",
+           "expression": "`store_name`"
+          },
+          {
+           "name": "sum(sold_qty)",
+           "expression": "SUM(`sold_qty`)"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 3,
+       "widgetType": "bar",
+       "encodings": {
+        "x": {
+         "fieldName": "store_name",
+         "scale": {
+          "type": "categorical"
+         }
+        },
+        "y": {
+         "fieldName": "sum(sold_qty)",
+         "scale": {
+          "type": "quantitative"
+         }
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Sold by store"
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 0,
+      "width": 3,
+      "height": 7
+     }
+    },
+    {
+     "widget": {
+      "name": "w18",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "svs",
+         "fields": [
+          {
+           "name": "store_name",
+           "expression": "`store_name`"
+          },
+          {
+           "name": "sum(soh_qty)",
+           "expression": "SUM(`soh_qty`)"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 3,
+       "widgetType": "bar",
+       "encodings": {
+        "x": {
+         "fieldName": "store_name",
+         "scale": {
+          "type": "categorical"
+         }
+        },
+        "y": {
+         "fieldName": "sum(soh_qty)",
+         "scale": {
+          "type": "quantitative"
+         }
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Stock by store"
+       }
+      }
+     },
+     "position": {
+      "x": 3,
+      "y": 0,
+      "width": 3,
+      "height": 7
+     }
+    },
+    {
+     "widget": {
+      "name": "w19",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "svs",
+         "fields": [
+          {
+           "name": "store_name",
+           "expression": "`store_name`"
+          },
+          {
+           "name": "item",
+           "expression": "`item`"
+          },
+          {
+           "name": "sold_qty",
+           "expression": "`sold_qty`"
+          },
+          {
+           "name": "soh_qty",
+           "expression": "`soh_qty`"
+          },
+          {
+           "name": "sell_through_pct",
+           "expression": "`sell_through_pct`"
+          }
+         ],
+         "disaggregated": true
+        }
+       }
+      ],
+      "spec": {
+       "version": 1,
+       "widgetType": "table",
+       "encodings": {
+        "columns": [
+         {
+          "fieldName": "store_name",
+          "displayName": "store_name"
+         },
+         {
+          "fieldName": "item",
+          "displayName": "item"
+         },
+         {
+          "fieldName": "sold_qty",
+          "displayName": "sold_qty"
+         },
+         {
+          "fieldName": "soh_qty",
+          "displayName": "soh_qty"
+         },
+         {
+          "fieldName": "sell_through_pct",
+          "displayName": "sell_through_pct"
+         }
+        ]
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Store and item detail"
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 7,
+      "width": 6,
+      "height": 8
+     }
+    }
+   ]
+  },
+  {
+   "name": "p5",
+   "displayName": "Stock Movement",
+   "pageType": "PAGE_TYPE_CANVAS",
+   "layout": [
+    {
+     "widget": {
+      "name": "w20",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "svs",
+         "fields": [
+          {
+           "name": "movement",
+           "expression": "`movement`"
+          },
+          {
+           "name": "sum(soh_qty)",
+           "expression": "SUM(`soh_qty`)"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 3,
+       "widgetType": "bar",
+       "encodings": {
+        "x": {
+         "fieldName": "movement",
+         "scale": {
+          "type": "categorical"
+         }
+        },
+        "y": {
+         "fieldName": "sum(soh_qty)",
+         "scale": {
+          "type": "quantitative"
+         }
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Stock units by movement"
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 0,
+      "width": 6,
+      "height": 6
+     }
+    },
+    {
+     "widget": {
+      "name": "w21",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "svs",
+         "fields": [
+          {
+           "name": "store_name",
+           "expression": "`store_name`"
+          },
+          {
+           "name": "item",
+           "expression": "`item`"
+          },
+          {
+           "name": "sold_30d",
+           "expression": "`sold_30d`"
+          },
+          {
+           "name": "soh_qty",
+           "expression": "`soh_qty`"
+          },
+          {
+           "name": "movement",
+           "expression": "`movement`"
+          }
+         ],
+         "disaggregated": true
+        }
+       }
+      ],
+      "spec": {
+       "version": 1,
+       "widgetType": "table",
+       "encodings": {
+        "columns": [
+         {
+          "fieldName": "store_name",
+          "displayName": "store_name"
+         },
+         {
+          "fieldName": "item",
+          "displayName": "item"
+         },
+         {
+          "fieldName": "sold_30d",
+          "displayName": "sold_30d"
+         },
+         {
+          "fieldName": "soh_qty",
+          "displayName": "soh_qty"
+         },
+         {
+          "fieldName": "movement",
+          "displayName": "movement"
+         }
+        ]
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Movement detail"
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 6,
+      "width": 6,
+      "height": 9
+     }
+    }
+   ]
+  },
+  {
+   "name": "p6",
+   "displayName": "Dispatch",
+   "pageType": "PAGE_TYPE_CANVAS",
+   "layout": [
+    {
+     "widget": {
+      "name": "w22",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "disp",
+         "fields": [
+          {
+           "name": "sum(dispatch_qty)",
+           "expression": "SUM(`dispatch_qty`)"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "counter",
+       "encodings": {
+        "value": {
+         "fieldName": "sum(dispatch_qty)",
+         "displayName": "Units dispatched"
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Units dispatched"
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 0,
+      "width": 3,
+      "height": 3
+     }
+    },
+    {
+     "widget": {
+      "name": "w23",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "disp",
+         "fields": [
+          {
+           "name": "sum(sold_qty)",
+           "expression": "SUM(`sold_qty`)"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "counter",
+       "encodings": {
+        "value": {
+         "fieldName": "sum(sold_qty)",
+         "displayName": "Units sold"
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Units sold"
+       }
+      }
+     },
+     "position": {
+      "x": 3,
+      "y": 0,
+      "width": 3,
+      "height": 3
+     }
+    },
+    {
+     "widget": {
+      "name": "w24",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "disp",
+         "fields": [
+          {
+           "name": "month",
+           "expression": "`month`"
+          },
+          {
+           "name": "sum(dispatch_qty)",
+           "expression": "SUM(`dispatch_qty`)"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 3,
+       "widgetType": "bar",
+       "encodings": {
+        "x": {
+         "fieldName": "month",
+         "scale": {
+          "type": "categorical"
+         }
+        },
+        "y": {
+         "fieldName": "sum(dispatch_qty)",
+         "scale": {
+          "type": "quantitative"
+         }
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Dispatch by month"
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 3,
+      "width": 3,
+      "height": 6
+     }
+    },
+    {
+     "widget": {
+      "name": "w25",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "disp",
+         "fields": [
+          {
+           "name": "month",
+           "expression": "`month`"
+          },
+          {
+           "name": "sum(sold_qty)",
+           "expression": "SUM(`sold_qty`)"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 3,
+       "widgetType": "bar",
+       "encodings": {
+        "x": {
+         "fieldName": "month",
+         "scale": {
+          "type": "categorical"
+         }
+        },
+        "y": {
+         "fieldName": "sum(sold_qty)",
+         "scale": {
+          "type": "quantitative"
+         }
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Sales by month"
+       }
+      }
+     },
+     "position": {
+      "x": 3,
+      "y": 3,
+      "width": 3,
+      "height": 6
+     }
+    },
+    {
+     "widget": {
+      "name": "w26",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "disp",
+         "fields": [
+          {
+           "name": "month",
+           "expression": "`month`"
+          },
+          {
+           "name": "store_name",
+           "expression": "`store_name`"
+          },
+          {
+           "name": "dispatch_qty",
+           "expression": "`dispatch_qty`"
+          },
+          {
+           "name": "sold_qty",
+           "expression": "`sold_qty`"
+          }
+         ],
+         "disaggregated": true
+        }
+       }
+      ],
+      "spec": {
+       "version": 1,
+       "widgetType": "table",
+       "encodings": {
+        "columns": [
+         {
+          "fieldName": "month",
+          "displayName": "month"
+         },
+         {
+          "fieldName": "store_name",
+          "displayName": "store_name"
+         },
+         {
+          "fieldName": "dispatch_qty",
+          "displayName": "dispatch_qty"
+         },
+         {
+          "fieldName": "sold_qty",
+          "displayName": "sold_qty"
+         }
+        ]
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Store detail"
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 9,
+      "width": 6,
+      "height": 8
+     }
+    }
+   ]
+  }
+ ]
+}
