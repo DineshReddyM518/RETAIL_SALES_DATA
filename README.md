@@ -68,3 +68,10 @@ Databricks Free Edition is good for learning, but it is [not for commercial use]
 6. Schedule the daily job
 7. Document it and hand it over
 
+###########################################################################
+
+Next week ..or week on Week task...!
+
+From next week, upload the three new Excel files to incoming and run the Job. The dashboard queries don't need changing; click Refresh to see the new data. You can also add a schedule to the dashboard, timed after the Job finishes.
+
+If you haven't created the Job yet, go to Jobs & Pipelines → Create → Job and add your lf_weekly_load notebook.
